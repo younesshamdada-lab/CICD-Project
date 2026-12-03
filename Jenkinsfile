@@ -37,5 +37,25 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploiement Minikube') {
+            steps {
+                powershell '''
+                    $image = "${env:IMAGE_NAME}:build-${env:BUILD_NUMBER}"
+
+                    $deployment = kubectl --context=minikube set image -f kubernetes/deployment.yaml "flask=$image" --local -o yaml
+                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+                    $deployment | kubectl --context=minikube apply -f -
+                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+                    kubectl --context=minikube apply -f kubernetes/service.yaml
+                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+                    kubectl --context=minikube rollout status deployment/cicd-app --timeout=180s
+                    exit $LASTEXITCODE
+                '''
+            }
+        }
     }
 }
