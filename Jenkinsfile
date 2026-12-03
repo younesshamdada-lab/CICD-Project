@@ -9,5 +9,11 @@ pipeline {
                 bat '.venv\\Scripts\\python.exe -m pytest -v'
             }
         }
+
+        stage('Construction Docker') {
+            steps {
+                bat 'docker build -t cicd-flask-app:build-%BUILD_NUMBER% .'
+            }
+        }
     }
 }
