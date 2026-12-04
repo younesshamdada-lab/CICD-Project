@@ -28,7 +28,7 @@ pipeline {
                     passwordVariable: 'DOCKER_TOKEN'
                 )]) {
                     powershell '''
-                        $env:DOCKER_TOKEN | docker login --username $env:DOCKER_USER --password-stdin
+                        python -c "import os, subprocess, sys; user = os.environ['DOCKER_USER'].strip(); token = os.environ['DOCKER_TOKEN'].strip().encode('utf-8'); sys.exit(subprocess.run(['docker', 'login', '--username', user, '--password-stdin'], input=token).returncode)"
                         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
                         docker push "${env:IMAGE_NAME}:build-${env:BUILD_NUMBER}"
