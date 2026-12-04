@@ -4,7 +4,7 @@ app = Flask(__name__)
 
 @app.get("/")
 def accueil():
-    return "Bienvenue"
+    return "Bienvenue chez EST"
 
 @app.get("/health")
 def health():
